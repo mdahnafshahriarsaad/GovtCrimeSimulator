@@ -2872,7 +2872,7 @@ return q==='low'||(q!=='high'&&(navigator.deviceMemory||8)<=2)})();
 
 							// we normalize floating point skin weight array to fix malformed assets (see #15319)
 							// it's important to skip this for non-float32 data since normalizeSkinWeights assumes non-normalized inputs
-							mesh.normalizeSkinWeights();
+							(mesh.geometry.attributes.skinWeight.normalized||mesh.normalizeSkinWeights());
 
 						}
 
@@ -3688,7 +3688,7 @@ const T=THREE,Q=new URLSearchParams(location.search).get('q'),LOW=window.GCS_LOW
 const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;background:#14332a;color:#fff;font:18px/1.6 sans-serif;text-align:center';
 d.innerHTML='<div>এই ব্রাউজারে 3D গ্রাফিক্স (WebGL) চালু করা যাচ্ছে না।<br>ফাইলটি সরাসরি Chrome-এ খুলুন, অন্য ট্যাব বন্ধ করুন, অথবা Settings থেকে Hardware acceleration চালু করে আবার চেষ্টা করুন।</div>';
 document.body.appendChild(d);throw new Error('WebGL unavailable')})();
-const PRMAX=Math.min(devicePixelRatio,LOW?1:1.5),PRMIN=Math.min(LOW?.5:.75,PRMAX);let pr=LOW?Math.min(PRMAX,.75):PRMAX,ft=0,fn=0,good=0;
+const PRMAX=Math.min(devicePixelRatio,LOW?1.35:1.5),PRMIN=Math.min(LOW?.6:.75,PRMAX);let pr=LOW?Math.min(PRMAX,1):PRMAX,ft=0,fn=0,good=0;
 R.setPixelRatio(pr);R.setSize(innerWidth,innerHeight);
 R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.shadowMap.enabled=!LOW&&!window.GCS_MOB;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
 document.body.appendChild(R.domElement);
@@ -4223,7 +4223,7 @@ const o=new T.Mesh(new T.PlaneGeometry(w,h),m);o.rotation.x=-Math.PI/2;o.positio
 water(600,35,0,-67.5,0);
 }
 // field painted as one non-repeating surface: bare earth, worn patches, grass clumps, litter
-{const W0=84,H0=52,px=24,c=document.createElement('canvas');c.width=W0*px;c.height=H0*px;const q=c.getContext('2d'),R2=Math.random;q.fillStyle='#a48d6b';q.fillRect(0,0,c.width,c.height);
+{const W0=84,H0=52,px=window.GCS_LOW?12:24,c=document.createElement('canvas');c.width=W0*px;c.height=H0*px;const q=c.getContext('2d'),R2=Math.random;q.fillStyle='#a48d6b';q.fillRect(0,0,c.width,c.height);
 const soft=(x,y,r,col)=>{const g=q.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col.replace(/[\d.]+\)$/,'0)'));q.fillStyle=g;q.fillRect(x-r,y-r,2*r,2*r)};
 for(let i=0;i<500;i++)soft(R2()*c.width,R2()*c.height,20+R2()*110,['rgba(190,168,130,.5)','rgba(120,98,70,.35)','rgba(205,186,150,.4)'][i%3]);
 const green=[];for(let i=0;i<170;i++){const x=R2()*c.width,y=R2()**1.6*c.height,r=12+R2()*55;soft(x,y,r,'rgba(96,108,52,.55)');green.push([x,y,r])}
@@ -4324,7 +4324,8 @@ try{localStorage.setItem('gcs-char',n)}catch(x){}}
 for(const n of IDS){const b=document.createElement('button');b.className='card';b.dataset.n=n;b.innerHTML=`<img alt="" src="${THUMBS[n]}">${CAP(n)}`;b.onclick=()=>choose(n);$('cards').appendChild(b)}
 {const pal=new T.TextureLoader().load(PALETTE);pal.flipY=false;pal.magFilter=pal.minFilter=T.NearestFilter;
 
-new T.GLTFLoader().load('chars.glb',g=>{
+const ld=document.createElement('div');ld.style.cssText='position:fixed;left:0;right:0;bottom:12px;z-index:90;text-align:center;color:#fff;font:700 16px sans-serif;text-shadow:0 1px 4px #000';ld.textContent='লোড হচ্ছে…';document.body.appendChild(ld);
+new T.GLTFLoader().load('chars.glb',g=>{ld.remove();
 g.scene.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;o.frustumCulled=false;const m=o.material;m.map=pal;m.color.set(0xffffff);m.needsUpdate=true;m.roughness=.75;m.metalness=0;
 const id=o.name.split('_')[0].toLowerCase();(parts[id]=parts[id]||[]).push(o)});
 uniform(g.scene);npcSrc=g;me.add(g.scene);mixer=new T.AnimationMixer(g.scene);
@@ -4469,18 +4470,24 @@ function sirVoice(M,p){let d=1e9;for(const g of M.G){if(g.wait>0)continue;const 
 const seen=M.G.filter(g=>Math.hypot(p.x-g.o.position.x,p.z-g.o.position.z)<40).length;if(seen>(M.seen||0))say('radar',2,10);M.seen=seen;
 const chasing=M.i===0||M.i===5&&!M.e,pals=M.i===4&&M.pal||M.i===5&&!M.e;
 if(d<4.5)say('sirnear',1,14);else if(d<10){if(!(pals&&say('run',1,25))&&chasing)say('chase',1,18)}}
+let savN=0;const SAVAGE=['বন্ধুর সিট ফাঁকা নাই, ওয়েটিং লিস্টে থাকো।','আগে টিফিন খাওয়াও, তারপর ইন্টারভিউ।','বন্ধু হবা? রোল কত? ফেল করলে চলবে, বিরিয়ানি না দিলে চলবে না।','আমার একটা বন্ধুই স্যারের কাছে দশবার ধরা খাওয়ায়, আরেকটা নিব না।','ফ্রেন্ড রিকোয়েস্ট পেন্ডিং… নেটওয়ার্ক দুর্বল।','আমার বন্ধু হতে গেলে কান ধরার অভিজ্ঞতা লাগবে।'];
 // ---- ekjon eshe bondhu-ke bole: amar bondhu hoba? ----
 function askFriend(M){const f=M.pal.o.position,y=f.y,k=actor(1,2,f.x+3.5,f.z+2,0,{y});let t=0,st=0,wait=0;const done=()=>{cine=null;cineDone=null;bars.style.display='none';S.remove(k.o);drop(k.o);actors.splice(actors.indexOf(k),1)};
 bars.style.display='block';useB.style.display='none';cineDone=done;sub.textContent='একজন এগিয়ে আসছে…';
 cine=dt=>{t+=dt;const q=k.o.position;if(st===0){if(move(k,dt,f.x+1.2,f.z+.6,1.8)||t>4){st=1;t=0;anim8(k,'Wave');k.o.rotation.y=Math.atan2(f.x-q.x,f.z-q.z);M.pal.o.rotation.y=Math.atan2(q.x-f.x,q.z-f.z);anim8(M.pal,'Idle');sub.textContent='একজন: “এই, আমার বন্ধু হবা?”';beep(660,.15,'triangle')}}
-else if(st===1){if(t>2.6){st=2;t=0;anim8(k,'Idle');wait=say('sigma',4)?5.4:3;sub.textContent='বন্ধু: 😎'}}
+else if(st===1){if(t>2.6){st=2;t=0;anim8(k,'Idle');wait=say('sigma',4)?5.4:3.5;sub.textContent='বন্ধু: “'+SAVAGE[savN++%SAVAGE.length]+'” 😎'}}
 else if(t>wait)return done();
 const mx=(f.x+q.x)/2,mz=(f.z+q.z)/2;C.position.set(mx+1,y+2,mz+3.6);C.lookAt(mx,y+1.1,mz)}}
 const banner=(t,c)=>{const d=gc_el('position:fixed;left:0;right:0;top:12%;z-index:70;pointer-events:none;text-align:center;font:900 clamp(28px,8vw,64px)/1.4 sans-serif;background:#0009;padding:8px;text-shadow:3px 3px 0 #000');d.style.color=c;d.textContent=t;setTimeout(()=>d.remove(),2600)};
 // sur: [shuru freq, sesh freq, kokhon, koto khon]
 function horn(f,to,at,d,w='sawtooth',v=.06){if(SV.mute)return;try{beep(1,.01,'sine',.001);const o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter(),t=AC.currentTime+at;o.type=w;o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(to,t+d);l.type='lowpass';l.frequency.setValueAtTime(400,t);l.frequency.linearRampToValueAtTime(2600,t+d*.4);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(l).connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(x){}}
-const sWin=q=>{banner('মিশন সফল!','#ffd23f');if(q)return;[65,131].forEach(f=>horn(f,f,0,2.4,'sawtooth',.09));[262,330,392].forEach(f=>horn(f,f,.05,.5));[349,440,523].forEach(f=>horn(f,f,.5,.5));[392,494,587,784].forEach(f=>horn(f,f,1,1.8));beep(60,.4,'sine',.2,1)},
-sFail=q=>{banner('ধরা খাইছ! 🤣','#ff5a5a');if(q)return;horn(311,300,0,.4);horn(294,282,.45,.4);horn(277,265,.9,.4);horn(262,150,1.35,1.3,'sawtooth',.09);for(let i=0;i<5;i++)horn(600-i*60,200,2.6+i*.09,.08,'square')},
+// protita dhora-te alada sound; ৩য় theke bondhu-der audio (run3)
+function catchSound(n){if(n===1)say('touch',2);else if(n===2)say('run',3);else if(n===3)say('run3',3);const tune=[[700,900],[500,750,1000],[1200,800],[400,600,400,900],[1000,1300,1600]][(n-1)%5];tune.forEach((f,j)=>beep(f,.12,['square','triangle','sawtooth','sine','square'][n%5],.08,j*.09))}
+const WINS=[[523,659,784,1047],[392,392,523,659,784],[659,784,988,784,1319],[523,784,659,1047,880,1319],[440,554,659,880,659,880],[330,392,494,659,988],[587,740,880,740,1175],[262,523,392,784,523,1047],[784,784,784,1047,988,1047,1319]];
+const jingle=(i,at=0)=>WINS[i%9].forEach((f,j,a)=>horn(f,f,at+j*(.11+i%3*.04),j===a.length-1?1.2:.22,['sawtooth','square','triangle'][i%3],.07));
+let failN=0;const FAILS=[()=>[392,370,349,330].forEach((f,j)=>horn(f,f*.9,j*.35,.35)),()=>{horn(700,80,0,1.4,'square');horn(90,50,1.4,.8,'sawtooth',.12)},()=>[523,392,330,262,196].forEach((f,j)=>horn(f,f,j*.18,.2,'triangle',.1)),()=>[0,1,2].forEach(j=>horn(220,140,j*.5,.4,'sawtooth',.1)),()=>[880,440,880,440,220].forEach((f,j)=>horn(f,f,j*.16,.14,'square'))];
+const sWin=(q,i)=>{banner('মিশন সফল!','#ffd23f');if(!q)jingle(i)},
+sFail=q=>{banner('ধরা খাইছ! 🤣','#ff5a5a');if(!q)FAILS[failN++%FAILS.length]()},
 sBell=()=>{for(let i=0;i<6;i++)beep(880,.3,'triangle',.09,i*.16)};
 // ---- story: chintar moto lekha ----
 function story(lines,done){let i=0,t=0,n=0;bars.style.display='block';const p=me.position;
@@ -4549,13 +4556,13 @@ story(['স্যার: কান ধরো! উঠবস শুরু কর�
 function celebrate(lines,anim,done){end();up(-4,2);const k=ageSize(6);[[-6,.5],[-5.5,3],[-3,3.2],[-2,.4]].forEach(([x,z],j)=>actor(j%2,j,x,z,Math.atan2(-4-x,2-z),{size:k,y:F3,anim:j%2?'Dance':'Thumbs_Up'}));tagged(actor(0,3,-2.8,2,-Math.PI/2,{y:F3,anim}),'বন্ধু');anim='';play('Dance');
 for(let j=0;j<40;j++)block(.08,.08,.02,-4+Math.random()*4-2,F3+1+Math.random()*2,2+Math.random()*3-1.5,[0xe11d48,0xfacc15,0x22c55e,0x3b82f6][j%4]);story(lines,done)}
 let punN=0;const PUN=[['কান ধরে উঠবস','Crouch_Idle'],['মুরগি হয়ে বসে কক্‌ কক্‌ করো 🐔','Crouch_Walk'],['সবার সামনে নাচো 💃','Dance']];
-function fail(msg,clip='fail'){const i=gc_M.i,P=PUN[punN++%PUN.length];end();go(-11,31,0);frozen=true;gc_M={i,punish:0,down:0,P};sFail(say(clip,3)||say('fail',3));
-actor(0,0,-13,31.5,Math.PI/2,{teacher:true,size:1.15});for(let j=0;j<6;j++)actor(j%2,j+3,-13.5+j,34,Math.PI,{anim:'Wave'});put3(label('হাহাহা! 😂😂',2.6,'#fff','#111'),-11,2.6,34);a=0;e=.15;
+function fail(msg,clip='fail'){const i=gc_M.i,P=PUN[punN++%PUN.length];end();go(-11,31,0);frozen=true;gc_M={i,punish:0,down:0,P};sFail(clip!=='fail'&&failN%2===0?say(clip,3):failN%6===5&&say('fail',3));
+actor(0,0,-13,31.5,Math.PI/2,{teacher:true,size:1.15});for(let j=0;j<6;j++)actor(j%2,j+3,[-14.6,-13.7,-12.9,-9.1,-8.3,-7.4][j],32.4,j<3?2.4:-2.4,{anim:'Wave'});put3(label('হাহাহা! 😂😂',1.6,'#fff','#111'),-13.6,2.5,31);a=0;e=.2;lookAge=0;
 ask('মিশন ব্যর্থ!\n\n'+msg+'\n\nশাস্তি: '+P[0],[['ঠিক আছে স্যার…',null]])}
-function pass(msg){const i=gc_M.i;SV.done=Math.max(SV.done,i+1);if(i>=2)SV.friend=1;save();end();sWin(i===1&&say('tiffin',3)||(i===0||i===3)&&say('biriyani',3));
+function pass(msg){const i=gc_M.i;SV.done=Math.max(SV.done,i+1);if(i>=2)SV.friend=1;save();end();stopVoice();sWin(i===1&&say('tiffin',3)||i===0&&say('biriyani',3)||i===2,i);
 if(i===6||i===7)return shasti(()=>ask('মিশন সফল! 🎉\n'+msg,[['পরের মিশন',()=>play_(i+1)],['মিশন তালিকা',menu]]));
 if(i%3!==2)return ask('মিশন সফল! 🎉\n'+msg,[['পরের মিশন',()=>play_(i+1)],['মিশন তালিকা',menu]]);
-if(i===2)return celebrate(['বন্ধু: আরে, তুই তো আমার মতোই কাজ করিস!','আজ থেকে আমরা বন্ধু। 🤝 বন্ধু আনলক!'],'Wave',()=>nextChapter(2,'অধ্যায় ১ শেষ!')),say('friend',3,0,()=>say('biriyani',3));
+if(i===2)return celebrate(['বন্ধু: আরে, তুই তো আমার মতোই কাজ করিস!','আজ থেকে আমরা বন্ধু। 🤝 বন্ধু আনলক!'],'Wave',()=>nextChapter(2,'অধ্যায় ১ শেষ!')),say('friend',3,0,()=>jingle(2));
 if(i===8)return celebrate(['স্যার: আজ থেকে তুমি ক্লাস ক্যাপ্টেন! 🏅','সবাই হাততালি দাও! Govt Crime Simulator 1.0 শেষ!'],'Thumbs_Up',()=>ask('🏅 সব অধ্যায় শেষ!',[['মিশন তালিকা',menu]]));
 nextChapter(i,msg+'\nঅধ্যায় ২ শেষ!')}
 function nextChapter(i,msg){ask(msg,[['পরের অধ্যায় ▶',()=>play_(i+1)],['মিশন তালিকা',menu]])}
@@ -4612,8 +4619,9 @@ if(M.hp<=0)return fail('মারামারিতে হেরে গেলে
 else{M.left-=dt;task='পালাও ⏱ '+BNUM(Math.ceil(M.left));if(chase(dt,3.2))return fail('স্যার: “মারামারি করো?”');if(M.left<=0)return pass('বন্ধুকে বাঁচিয়ে পালিয়ে গেছ!')}}
 else if(M.i===6){if(M.talk>0){M.talk-=dt;task='স্যার: "ক্লাস ফাঁকা কেন? বাইরে থেকে সবাইকে ধরে আনো!"'}
 else{M.left-=dt;const out=M.kids.filter(k=>!k.got);for(const k of M.kids){const q=k.o.position,d=Math.hypot(p.x-q.x,p.z-q.z)||1;
-if(k.got){q.y=p.y;if(d>2.5)move(k,dt,p.x,p.z,5);else anim8(k,'Idle')}
-else if(d<1.6&&p.y<1){k.got=1;if(!say('touch',2))beep(800,.15)}
+if(k.hold>0){k.hold-=dt;const y=me.rotation.y;q.set(p.x+Math.sin(y)*.75,p.y,p.z+Math.cos(y)*.75);k.o.rotation.y=y+Math.PI+Math.sin(k.hold*25)*.25;anim8(k,'Fall')}
+else if(k.got){q.y=p.y;if(d>2.5)move(k,dt,p.x,p.z,5);else anim8(k,'Idle')}
+else if(d<1.6&&p.y<1&&grabT<=0){k.got=1;k.hold=grabT=1.3;emote=null;me.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);a=me.rotation.y+Math.PI*.6;e=.22;lookAge=0;catchSound(M.kids.filter(x=>x.got).length)}
 else if(d<9&&p.y<1){const X=q.x+(q.x-p.x)/d*3*dt,Z=q.z+(q.z-p.z)/d*3*dt;if(walk(X,Z,0)===0&&!hit(X,Z)){q.x=X;q.z=Z}k.o.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);anim8(k,'Run')}else anim8(k,'Idle')}
 goal=out[0]?[out[0].o.position.x,out[0].o.position.z]:[-4,1];M.gy=out.length?0:F3;task=(out.length?'দৌড়ে ছাত্র ধরো, বাকি '+BNUM(out.length):'সবাইকে নিয়ে ক্লাস ৮-খ তে ফেরো')+'\n⏱ '+BNUM(Math.ceil(M.left+60));if(M.left<=-60)return fail('সময় শেষ!');
 if(!out.length&&p.y>6.5&&Math.hypot(p.x+4,p.z-1)<3.5)return pass('ওদের শাস্তি হলো, স্যার তোমার খুব প্রশংসা করলেন!')}}
@@ -4630,13 +4638,21 @@ if(M.G&&M.G.length)sirVoice(M,p);
 mark.visible=!!goal;if(goal)mark.position.set(goal[0],1.2+(M.i===2&&M.s===1?F3:M.gy||0),goal[1]);
 useF=act;useB.style.display=act?'':'none';if(useB.textContent!==lab)useB.textContent=lab;
 const tx=(M.punish===undefined?'মিশন '+BNUM(M.i+1)+': '+NAMES[M.i]+'\n':'')+'• '+task;hud.style.display='block';if(hud.textContent!==tx)hud.textContent=tx}
+let grabT=0,posed=[];
+const vA=new T.Vector3(),vB=new T.Vector3(),vC=new T.Vector3(),qA=new T.Quaternion(),qB=new T.Quaternion();
+function aim(b,c,dir){b.updateWorldMatrix(true,true);b.getWorldPosition(vA);c.getWorldPosition(vB).sub(vA).normalize();qA.setFromUnitVectors(vB,dir);b.getWorldQuaternion(qB);qA.multiply(qB);b.parent.getWorldQuaternion(qB).invert();posed.push([b,b.quaternion.clone()]);b.quaternion.copy(qB.multiply(qA))}
+function unpose(){for(const [b,q] of posed)b.quaternion.copy(q);posed=[]}
+function grabPose(){if(grabT<=0)return;const y=me.rotation.y,shake=Math.sin(performance.now()/60)*.12;
+for(const o of parts[chosen]||[]){if(!o.isSkinnedMesh)continue;const B=n=>o.skeleton.bones.find(b=>b.name===n);for(const side of ['Left','Right']){const u=B(side+'UpperArm'),l=B(side+'LowerArm'),h=B(side+'Hand');if(!u||!l||!h)continue;const k=side==='Left'?1:-1;
+aim(u,l,vC.set(Math.sin(y)+Math.cos(y)*-.05*k,-.15+shake,Math.cos(y)+Math.sin(y)*.05*k).normalize());aim(l,h,vC.set(Math.sin(y),.1+shake,Math.cos(y)).normalize())}break}}
 function step(dt){missions(dt);if(cine||lock&&!seated&&!frozen)return foot(0);if(frozen||seated)foot(0);
-if(frozen){if(emote&&(emoteT-=dt)<=0)emote=null;play(emote||(gc_M&&gc_M.P&&gc_M.down>.3?gc_M.P[1]:'Idle'));return}
+if(frozen){if(emote&&(emoteT-=dt)<=0)emote=null;const P=gc_M&&gc_M.punish!==undefined&&gc_M.P;play(P?(P[1]==='Crouch_Idle'?(Math.floor(performance.now()/650)%2?'Crouch_Idle':'Idle'):P[1]):emote||'Idle');return}
+if(grabT>0){grabT-=dt;play('Idle');return}
 if(seated){play('Sit_Idle');return}
 let mx=key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')+stick.x,my=key('KeyS','ArrowDown')-key('KeyW','ArrowUp')+stick.y;
 const l=Math.hypot(mx,my),moving=l>.15,p=me.position,indoor=inB(p.x,p.z),sprint=key('ShiftLeft','ShiftRight')||runT;
 const gait=crouch?'Crouch_Walk':sprint?'Run':indoor?'Walk':'Run',speed=crouch?1.1:sprint?6.2:indoor?2:3.8;
-foot(moving&&gait==='Run');
+
 let went=false;
 if(moving){emote=null;const k=speed*Math.min(1,l)*dt/l,dx=(mx*Math.cos(a)+my*Math.sin(a))*k,dz=(my*Math.cos(a)-mx*Math.sin(a))*k;
 const nx=Math.max(-115,Math.min(90,p.x+dx)),nz=Math.max(-45,Math.min(110,p.z+dz));
@@ -4653,7 +4669,7 @@ cdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)).normalize(
 const want=indoor?Math.min(VIEWS[view],3.2):VIEWS[view],free=Math.max(.3,clear(target,cdir,want+.25)-.25);
 camD=free<camD?free:camD+(free-camD)*Math.min(1,dt*5);
 C.position.copy(target).addScaledVector(cdir,camD);if(C.position.y<p.y+.2)C.position.y=p.y+.2;
-C.lookAt(target.x,target.y+.12,target.z);
+C.lookAt(target.x,target.y+(gc_M&&gc_M.punish!==undefined?-.75:.12),target.z);
 for(const o of parts[chosen]||[])o.visible=camD>(seated?1.4:.55);
 lamp.intensity=indoor?.7:0;lamp.position.set(p.x,p.y+2.8,p.z)}
 // low-end mode: fewer leaves, cheaper materials, smaller textures
@@ -4683,7 +4699,7 @@ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P
 const o=new T.Mesh(g,m);o.matrixAutoUpdate=false;S.add(o)}}
 // sharper textures at grazing angles
 {const an=Math.min(LOW?2:8,1);S.traverse(o=>{for(const m of [].concat(o.material||[])){const t=m.map;if(t&&t.image&&t.magFilter!==T.NearestFilter){t.anisotropy=an;t.needsUpdate=true}}})}
-if(LOW){R.shadowMap.enabled=false;R.setPixelRatio(Math.min(devicePixelRatio,.85))}
+if(LOW){R.shadowMap.enabled=false;R.setPixelRatio(pr)}
 // dynamic resolution: trade pixels for smoothness on slower devices
 function tune(d){if(d>.25)return;ft+=d;fn++;if(ft<1)return;const ms=ft/fn*1000;ft=fn=0;let n=pr;
 if(ms>(LOW?40:20)){n=Math.max(PRMIN,pr-.15);good=0}else if(ms<(LOW?35:17.5)){if(++good>=4){n=Math.min(PRMAX,pr+.1);good=0}}else good=0;
@@ -4723,10 +4739,10 @@ const selB=btn('🤳 সেলফি',sfOpen,gc_el('position:fixed;right:12px;to
 addEventListener('keydown',v=>{if(SF){v.stopImmediatePropagation();if(v.code==='Escape')sfClose()}else if(v.code==='KeyF'&&!v.repeat)sfOpen()},true);
 let tPrev=0,menuOn=false;R.setAnimationLoop(now=>{const mo=mode==='play'&&!lock&&!cine;if(mo!==menuOn){menuOn=mo;menuB.style.display=selB.style.display=mo?'':'none'}if(LOW){if(now-tPrev<31)return;tPrev=now}const raw=clock.getDelta(),dt=Math.min(raw,.05),p=me.position;lookAge+=dt;frame++;tune(raw);
 if(frame&1)R.shadowMap.needsUpdate=true;
-if(mixer){mixer.update(dt)}
+unpose();if(mixer){mixer.update(dt)}
 const near=mode==='play'&&inB(p.x,p.z)?.08:.2;if(C.near!==near){C.near=near;C.updateProjectionMatrix()}
 me.scale.setScalar(1);
-if(mode==='play'){face.intensity=.25;step(dt);follow(dt);me.children.forEach(c=>c.position.y=airY);
+if(mode==='play'){face.intensity=.25;step(dt);grabPose();follow(dt);me.children.forEach(c=>c.position.y=airY);
 if(frame%3===0){radar();const n=place(p);if(n!==last){last=n;$('area').textContent=BN(n);areaT=4}areaT-=dt*3;$('area').style.opacity=areaT>0?1:0;
 const m=17*60+45+Math.floor(clock.elapsedTime/2);$('clock').textContent=BNUM(String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'))}}
 else{face.intensity=.6;me.children.forEach(c=>c.position.y=0);
