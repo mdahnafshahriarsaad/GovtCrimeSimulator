@@ -4455,7 +4455,7 @@ function end(){hushClip();for(const n of actors){S.remove(n.o);drop(n.o)}actors=
 // ---- sound ----
 let AC;function beep(f,d=.15,w='square',v=.07,at=0){if(SV.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;o.type=w;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(x){}}
 // ---- voice clip (sfx/*.mp3) ----
-const CLIPS=['fail','sigma','sirnear','fight','run','run3','tiffin','touch','friend','see','bgm','biriyani','give','lecture','door','chase','radar','assembly','laugh','choco','step'],BUF={},LAST={};let voice=null,vPri=0,loaded=false;
+const CLIPS=['fail','sigma','sirnear','fight','run','run3','tiffin','touch','friend','see','bgm','biriyani','give','lecture','door','chase','radar','assembly','laugh','choco','step','m_spider','m_huss','m_jung','m_credits','m_maza','m_sponge','m_violin','m_ohno'],BUF={},LAST={};let voice=null,vPri=0,loaded=false;
 function loadClips(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();if(loaded)return;loaded=true;
 for(const n of CLIPS)fetch('sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a,b=>{BUF[n]=b},()=>{})).catch(()=>{})}catch(x){}}
 for(const ev of ['pointerdown','keydown','touchend'])addEventListener(ev,loadClips,true);
@@ -4475,7 +4475,7 @@ let savN=0;const SAVAGE=['বন্ধুর সিট ফাঁকা নাই
 function askFriend(M){const f=M.pal.o.position,y=f.y,k=actor(1,2,f.x+3.5,f.z+2,0,{y});let t=0,st=0,wait=0;const done=()=>{cine=null;cineDone=null;bars.style.display='none';S.remove(k.o);drop(k.o);actors.splice(actors.indexOf(k),1)};
 bars.style.display='block';useB.style.display='none';cineDone=done;sub.textContent='একজন এগিয়ে আসছে…';
 cine=dt=>{t+=dt;const q=k.o.position;if(st===0){if(move(k,dt,f.x+1.2,f.z+.6,1.8)||t>4){st=1;t=0;anim8(k,'Wave');k.o.rotation.y=Math.atan2(f.x-q.x,f.z-q.z);M.pal.o.rotation.y=Math.atan2(q.x-f.x,q.z-f.z);anim8(M.pal,'Idle');sub.textContent='একজন: “এই, আমার বন্ধু হবা?”';beep(660,.15,'triangle')}}
-else if(st===1){if(t>2.6){st=2;t=0;anim8(k,'Idle');wait=say('sigma',4)?5.4:3.5;sub.textContent='বন্ধু: “'+SAVAGE[savN++%SAVAGE.length]+'” 😎'}}
+else if(st===1){if(t>2.6){st=2;t=0;anim8(k,'Idle');wait=say('sigma',4,0,()=>say('m_violin',3))?5.4:3.5;sub.textContent='বন্ধু: “'+SAVAGE[savN++%SAVAGE.length]+'” 😎'}}
 else if(t>wait)return done();
 const mx=(f.x+q.x)/2,mz=(f.z+q.z)/2;C.position.set(mx+1,y+2,mz+3.6);C.lookAt(mx,y+1.1,mz)}}
 const banner=(t,c)=>{const d=gc_el('position:fixed;left:0;right:0;top:12%;z-index:70;pointer-events:none;text-align:center;font:900 clamp(28px,8vw,64px)/1.4 sans-serif;background:#0009;padding:8px;text-shadow:3px 3px 0 #000');d.style.color=c;d.textContent=t;setTimeout(()=>d.remove(),2600)};
@@ -4506,9 +4506,9 @@ const TITLE=['অধ্যায় ১ — স্কুলের এক দি�
 const LAG='⚠️ গেম ল্যাগ করলে গ্রাফিক্স Low করুন',APP=location.host==='gcs.local';
 function swapGfx(){const v=LOW?'high':'low';try{localStorage.setItem('gcs-q',v)}catch(x){}const u=new URL(location.href);if(u.protocol==='about:')return ask('ফাইলটি সরাসরি ব্রাউজারে খুললে গ্রাফিক্স বদলানো যাবে।',[['ঠিক আছে',null]]);u.searchParams.set('q',v);location.replace(u)}
 const opts=()=>[['🖥 গ্রাফিক্স: '+(LOW?'Low ✔ (High করুন)':'High (Low করুন)'),swapGfx,false,'big'],...(APP?[]:[['⛶ ফুল স্ক্রিন',()=>$('fs').click(),false,'big']])];
-function menu(){ask('Govt Crime Simulator\n'+LAG,[...TITLE.map((t,c)=>[t,()=>chap(c)]),['ঘুরে দেখি',front],...opts()])}
+function menu(){stopVoice();ask('Govt Crime Simulator\n'+LAG,[...TITLE.map((t,c)=>[t,()=>chap(c)]),['ঘুরে দেখি',front],...opts()])}
 function chap(c){ask(TITLE[c],[...[0,1,2].map(j=>{const i=c*3+j;return [(i<SV.done?'✔ ':'▶ ')+NAMES[i],()=>play_(i)]}),['পেছনে',menu]])}
-const front=()=>go(...snap(-4,13),0);const play_=i=>{end();front();story(STORY[i],()=>start(i))};
+const front=()=>go(...snap(-4,13),0);const play_=i=>{stopVoice();end();front();story(STORY[i],()=>start(i))};
 function pause(){if(mode!=='play'||lock||cine)return;const i=gc_M?gc_M.i:null,again=()=>setTimeout(pause);if(document.exitPointerLock)document.exitPointerLock();
 ask('⏸ মেনু\n'+LAG,[['▶ চালিয়ে যাও',null],['🔁 মিশন রিস্টার্ট',()=>start(i),i===null],['❌ মিশন কাটো',()=>{end();front()},i===null],['📋 মিশন তালিকা',()=>{end();menu()}],
 ...opts(),[SV.mute?'🔇 সাউন্ড: বন্ধ':'🔊 সাউন্ড: চালু',()=>{SV.mute=!SV.mute;hushClip();save();again()}],['🎥 ক্যামেরা দূরে/কাছে',()=>{act_('View');again()}],['📍 আটকে গেছি (সরিয়ে দাও)',()=>{seated=false;if(me.position.y>6)up(-4,2);else front()}]])}
@@ -4557,13 +4557,16 @@ story(['স্যার: কান ধরো! উঠবস শুরু কর�
 function celebrate(lines,anim,done){end();up(-4,2);const k=ageSize(6);[[-6,.5],[-5.5,3],[-3,3.2],[-2,.4]].forEach(([x,z],j)=>actor(j%2,j,x,z,Math.atan2(-4-x,2-z),{size:k,y:F3,anim:j%2?'Dance':'Thumbs_Up'}));tagged(actor(0,3,-2.8,2,-Math.PI/2,{y:F3,anim}),'বন্ধু');anim='';play('Dance');
 for(let j=0;j<40;j++)block(.08,.08,.02,-4+Math.random()*4-2,F3+1+Math.random()*2,2+Math.random()*3-1.5,[0xe11d48,0xfacc15,0x22c55e,0x3b82f6][j%4]);story(lines,done)}
 let punN=0;const PUN=[['কান ধরে উঠবস','Crouch_Idle'],['মুরগি হয়ে বসে কক্‌ কক্‌ করো 🐔','Crouch_Walk'],['সবার সামনে নাচো 💃','Dance']];
-function fail(msg,clip='fail'){const i=gc_M.i,P=PUN[punN++%PUN.length];end();go(-11,31,0);frozen=true;gc_M={i,punish:0,down:0,P};sFail(clip!=='fail'&&failN%2===0?say(clip,3):failN%6===5&&say('fail',3));
+function fail(msg,clip='fail'){const i=gc_M.i,P=PUN[punN++%PUN.length];end();go(-11,31,0);frozen=true;gc_M={i,punish:0,down:0,P};sFail(clip!=='fail'&&failN%2===0&&say(clip,4)||say(failN%2?'m_violin':'m_sponge',4));failN++;
 actor(0,0,-13,31.5,Math.PI/2,{teacher:true,size:1.15});for(let j=0;j<6;j++)actor(j%2,j+3,[-14.6,-13.7,-12.9,-9.1,-8.3,-7.4][j],32.4,j<3?2.4:-2.4,{anim:'Wave'});put3(label('হাহাহা! 😂😂',1.6,'#fff','#111'),-13.6,2.5,31);a=0;e=.2;lookAge=0;
 ask('মিশন ব্যর্থ!\n\n'+msg+'\n\nশাস্তি: '+P[0],[['ঠিক আছে স্যার…',null]])}
-function pass(msg){const i=gc_M.i;SV.done=Math.max(SV.done,i+1);if(i>=2)SV.friend=1;save();end();stopVoice();sWin(i===1&&say('tiffin',3)||i===0&&say('biriyani',3)||i===2,i);
+function pass(msg){const i=gc_M.i;SV.done=Math.max(SV.done,i+1);if(i>=2)SV.friend=1;save();end();stopVoice();
+// protiti mission-er joy-er gaan (0..8); age thakle nijer voice, tarpor meme
+const W=['m_spider','m_huss','m_jung','m_huss','m_spider','m_huss','m_maza','m_maza','m_credits'][i],pre=['biriyani','tiffin','friend'][i];
+sWin((pre&&say(pre,4,0,()=>say(W,4)))||say(W,4),i);
 if(i===6||i===7)return shasti(()=>ask('মিশন সফল! 🎉\n'+msg,[['পরের মিশন',()=>play_(i+1)],['মিশন তালিকা',menu]]));
 if(i%3!==2)return ask('মিশন সফল! 🎉\n'+msg,[['পরের মিশন',()=>play_(i+1)],['মিশন তালিকা',menu]]);
-if(i===2)return celebrate(['বন্ধু: আরে, তুই তো আমার মতোই কাজ করিস!','আজ থেকে আমরা বন্ধু। 🤝 বন্ধু আনলক!'],'Wave',()=>nextChapter(2,'অধ্যায় ১ শেষ!')),say('friend',3,0,()=>jingle(2));
+if(i===2)return celebrate(['বন্ধু: আরে, তুই তো আমার মতোই কাজ করিস!','আজ থেকে আমরা বন্ধু। 🤝 বন্ধু আনলক!'],'Wave',()=>nextChapter(2,'অধ্যায় ১ শেষ!'));
 if(i===8)return celebrate(['স্যার: আজ থেকে তুমি ক্লাস ক্যাপ্টেন! 🏅','সবাই হাততালি দাও! Govt Crime Simulator 1.0 শেষ!'],'Thumbs_Up',()=>ask('🏅 সব অধ্যায় শেষ!',[['মিশন তালিকা',menu]]));
 nextChapter(i,msg+'\nঅধ্যায় ২ শেষ!')}
 function nextChapter(i,msg){ask(msg,[['পরের অধ্যায় ▶',()=>play_(i+1)],['মিশন তালিকা',menu]])}
@@ -4573,7 +4576,7 @@ if(cine){for(const n of actors)n.mix.update(dt);return cine(dt)}fr.style.display
 if(!gc_M){if(SV.friend&&!lock){const p=me.position;if(!actors.includes(pal)){pal=actor(0,3,p.x+1.5,p.z,0);const t=label('বন্ধু',1,'#1e3a8a');t.position.set(0,2.1,0);pal.o.add(t)}pal.o.position.y=p.y;if(Math.hypot(p.x-pal.o.position.x,p.z-pal.o.position.z)>1.8)move(pal,dt,p.x,p.z,5.5);else anim8(pal,'Idle')}return}
 if(lock)return;let act=null,lab='',goal=null,task='';const M=gc_M,p=me.position;
 if(M.pal&&M.i!==5&&M.i!==3){const q=M.pal.o.position;q.y=p.y;if(Math.hypot(p.x-q.x,p.z-q.z)>1.8)move(M.pal,dt,p.x,p.z,5.5);else anim8(M.pal,'Idle')}
-if(M.punish!==undefined){if(!M.gave){M.gave=1;say('give',4,0,()=>say('laugh',3))}bgm();task='শাস্তি: '+M.P[0]+' '+BNUM(M.punish)+'/৫';M.down-=dt;
+if(M.punish!==undefined){if(!M.gave&&!voice){M.gave=1;say('give',4,0,()=>say('m_ohno',3))}bgm();task='শাস্তি: '+M.P[0]+' '+BNUM(M.punish)+'/৫';M.down-=dt;
 if(M.down<=0){lab='করো';act=()=>{M.punish++;M.down=.9;beep(150+M.punish*60,.2)}}
 if(M.punish>=5&&M.down<=0){const i=M.i;end();return ask('শাস্তি শেষ। আর যেন না হয়!',[['আবার চেষ্টা করো',()=>start(i)],['মিশন তালিকা',menu]])}}
 else if(M.i===0){
