@@ -4506,8 +4506,8 @@ const TITLE=['অধ্যায় ১ — স্কুলের এক দি�
 const LAG='⚠️ গেম ল্যাগ করলে গ্রাফিক্স Low করুন',APP=location.host==='gcs.local';
 function swapGfx(){const v=LOW?'high':'low';try{localStorage.setItem('gcs-q',v)}catch(x){}const u=new URL(location.href);if(u.protocol==='about:')return ask('ফাইলটি সরাসরি ব্রাউজারে খুললে গ্রাফিক্স বদলানো যাবে।',[['ঠিক আছে',null]]);u.searchParams.set('q',v);location.replace(u)}
 const opts=()=>[['🖥 গ্রাফিক্স: '+(LOW?'Low ✔ (High করুন)':'High (Low করুন)'),swapGfx,false,'big'],...(APP?[]:[['⛶ ফুল স্ক্রিন',()=>$('fs').click(),false,'big']])];
-function menu(){stopVoice();ask('Govt Crime Simulator\n'+LAG,[...TITLE.map((t,c)=>[t,()=>chap(c)]),['ঘুরে দেখি',front],...opts()])}
-function chap(c){ask(TITLE[c],[...[0,1,2].map(j=>{const i=c*3+j;return [(i<SV.done?'✔ ':'▶ ')+NAMES[i],()=>play_(i)]}),['পেছনে',menu]])}
+function menu(){stopVoice();ask('Govt Crime Simulator\n'+LAG,[...TITLE.map((t,c)=>[c*3<=SV.done?t:'🔒 '+t,()=>chap(c),c*3>SV.done]),['ঘুরে দেখি',front],...opts()])}
+function chap(c){ask(TITLE[c],[...[0,1,2].map(j=>{const i=c*3+j;return [i<SV.done?'✔ '+NAMES[i]:(i===SV.done?'▶ ':'🔒 ')+NAMES[i],()=>play_(i),i>SV.done]}),['পেছনে',menu]])}
 const front=()=>go(...snap(-4,13),0);const play_=i=>{stopVoice();end();front();story(STORY[i],()=>start(i))};
 function pause(){if(mode!=='play'||lock||cine)return;const i=gc_M?gc_M.i:null,again=()=>setTimeout(pause);if(document.exitPointerLock)document.exitPointerLock();
 ask('⏸ মেনু\n'+LAG,[['▶ চালিয়ে যাও',null],['🔁 মিশন রিস্টার্ট',()=>start(i),i===null],['❌ মিশন কাটো',()=>{end();front()},i===null],['📋 মিশন তালিকা',()=>{end();menu()}],
