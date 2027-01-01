@@ -48,9 +48,9 @@ body.touch #radar{left:12px;bottom:auto;top:56px;width:104px;height:104px}
 <script>addEventListener('error',e=>{let d=document.getElementById('err');if(!d){d=document.createElement('div');d.id='err';d.style.cssText='position:fixed;z-index:99;left:8px;right:8px;top:8px;padding:12px;background:#fff;color:#900;font:14px monospace;white-space:pre-wrap';document.documentElement.appendChild(d)}
 const t=e.target;if(t&&t.tagName&&t.tagName!=='SCRIPT'){if(!d.textContent)d.remove();return}d.textContent+=(t&&t.tagName==='SCRIPT'?'three.js লোড হয়নি (ইন্টারনেট দেখুন)':e.message+' @ line '+e.lineno+':'+e.colno+(e.error&&e.error.stack?'\n'+e.error.stack.slice(0,400):''))+'\n'},true)</script>
 <script src="three.min.js"></script>
-<script>/* lite: সস্তা shader, শুধু low মোডে */window.GCS_LOW=(function(){let q=new URLSearchParams(location.search).get('q');if(!q)try{q=localStorage.getItem('gcs-q')}catch(x){}if(!q&&/Android|iPhone|iPad/i.test(navigator.userAgent))q='low';
+<script>/* lite: সস্তা shader, শুধু low মোডে */window.GCS_MOB=/Android|iPhone|iPad/i.test(navigator.userAgent);window.GCS_LOW=(function(){let q=new URLSearchParams(location.search).get('q');if(!q)try{q=localStorage.getItem('gcs-q')}catch(x){}if(!q&&/Android|iPhone|iPad/i.test(navigator.userAgent))q='low';
 return q==='low'||(q!=='high'&&(navigator.deviceMemory||8)<=2)})();
-(function(){if(!window.GCS_LOW)return;const L=THREE.MeshLambertMaterial,drop=['roughness','metalness','roughnessMap','metalnessMap','bumpMap','bumpScale','normalMap','normalScale','flatShading','envMapIntensity'];THREE.MeshStandardMaterial=function(o){const c=Object.assign({},o);for(const k of drop)delete c[k];return new L(c)};THREE.MeshStandardMaterial.prototype=L.prototype})();</script>
+(function(){if(!window.GCS_LOW&&!window.GCS_MOB)return;const L=THREE.MeshLambertMaterial,drop=['roughness','metalness','roughnessMap','metalnessMap','bumpMap','bumpScale','normalMap','normalScale','flatShading','envMapIntensity'];THREE.MeshStandardMaterial=function(o){const c=Object.assign({},o);for(const k of drop)delete c[k];return new L(c)};THREE.MeshStandardMaterial.prototype=L.prototype})();</script>
 <script>( function () {
 
 	class GLTFLoader extends THREE.Loader {
@@ -3689,7 +3689,7 @@ d.innerHTML='<div>এই ব্রাউজারে 3D গ্রাফিক্
 document.body.appendChild(d);throw new Error('WebGL unavailable')})();
 const PRMAX=Math.min(devicePixelRatio,LOW?1:1.5),PRMIN=Math.min(LOW?.5:.75,PRMAX);let pr=LOW?Math.min(PRMAX,.75):PRMAX,ft=0,fn=0,good=0;
 R.setPixelRatio(pr);R.setSize(innerWidth,innerHeight);
-R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.shadowMap.enabled=!LOW;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
+R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.shadowMap.enabled=!LOW&&!window.GCS_MOB;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
 document.body.appendChild(R.domElement);
 // color grade: punchier contrast, warm highlights, cool shadow edges
 if(!LOW)R.domElement.style.filter='contrast(1.1) saturate(1.18) brightness(1.02) sepia(.08)';
@@ -4085,7 +4085,7 @@ for(let i=0;i<P.length-1;i++)seg(...P[i],...P[i+1],3,.055+i*.002)}
 {const n=2600,g=new T.InstancedMesh(new T.ConeGeometry(.09,.22,4),M(0x5f7d32,1),n),d=new T.Object3D();let k=0;
 for(let c=0;c<260;c++){const cx=Math.random()*78-31,cz=12+Math.random()**1.7*50;for(let j=0;j<10;j++){d.position.set(cx+Math.random()*1.6-.8,.12,cz+Math.random()*1.2-.6);d.scale.setScalar(.6+Math.random()*.7);d.updateMatrix();g.setMatrixAt(k++,d.matrix)}}
 g.receiveShadow=true;S.add(g)}
-S.traverse(o=>{if(o.isMesh&&o.material===glass)o.visible=false});probe.position.set(0,6,14);if(!window.GCS_LOW)probe.update(R,S);S.traverse(o=>{o.visible=true});
+S.traverse(o=>{if(o.isMesh&&o.material===glass)o.visible=false});probe.position.set(0,6,14);if(!window.GCS_LOW&&!window.GCS_MOB)probe.update(R,S);S.traverse(o=>{o.visible=true});
 const me=new T.Group();me.position.set(-11,0,24);me.rotation.y=Math.PI;S.add(me);
 const walls=[[68,6,14,12],[-44,0,5.8,3],[-44,0,3,5.8],[-44,0,4.5,4.5],[-17,72,1.8,1.8],[-44,18,4,6.8],[35,72.5,5.5,3]];
 const hit=(x,z)=>walls.some(([cx,cz,w,d])=>Math.abs(x-cx)<w+.35&&Math.abs(z-cz)<d+.35);
@@ -4298,7 +4298,7 @@ p[i]=Math.min(255,col.r*255);p[i+1]=Math.min(255,col.g*255);p[i+2]=Math.min(255,
 q.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.flipY=false;t.magFilter=t.minFilter=T.NearestFilter;looks.push(t)}};im.src=PALETTE}
 function copyOf(id,i){const root=npcSrc.scene.clone(true),a=[],b=[],map=new Map();npcSrc.scene.traverse(o=>a.push(o));root.traverse(o=>b.push(o));a.forEach((o,k)=>map.set(o,b[k]));
 const drop=[];a.forEach(o=>{if(!o.isMesh)return;const m=map.get(o),n=o.name.toLowerCase();if(n.split('_')[0]!==id){drop.push(m);return}
-m.visible=!n.includes('glasses')||i%3===0;m.castShadow=false;m.frustumCulled=false;m.material=o.material.clone();m.material.map=looks[(i*5+(i/3|0))%looks.length]||o.material.map;
+m.visible=!n.includes('glasses')||i%3===0;m.castShadow=false;if(!o.geometry.userData.wide){o.geometry.computeBoundingSphere();o.geometry.boundingSphere.radius*=2.5;o.geometry.userData.wide=1}m.frustumCulled=true;m.material=o.material.clone();m.material.map=looks[(i*5+(i/3|0))%looks.length]||o.material.map;
 if(o.isSkinnedMesh)m.bind(new T.Skeleton(o.skeleton.bones.map(x=>map.get(x)),o.skeleton.boneInverses),o.bindMatrix)});
 drop.forEach(m=>m.parent.remove(m));return root}
 // teacher-der poshak: rongin shirt, kalo pant, school bag nai
@@ -4536,7 +4536,7 @@ if(i===8)return celebrate(['স্যার: আজ থেকে তুমি �
 nextChapter(i,msg+'\nঅধ্যায় ২ শেষ!')}
 function nextChapter(i,msg){ask(msg,[['পরের অধ্যায় ▶',()=>play_(i+1)],['মিশন তালিকা',menu]])}
 let pal=null;
-function missions(dt){if(!npcSrc||!looks.length)return;if(!menued){menued=true;menu();return}
+function missions(dt){if(!npcSrc||!looks.length)return;if(!menued){menued=true;const w=[actor(0,0,0,0,0),actor(1,1,1,0,0,{teacher:true})];R.compile(S,C);for(const n of w)S.remove(n.o);actors=actors.filter(n=>!w.includes(n));menu();return}
 if(cine){for(const n of actors)n.mix.update(dt);return cine(dt)}fr.style.display='none';for(const n of actors)n.mix.update(dt);
 if(!gc_M){if(SV.friend&&!lock){const p=me.position;if(!actors.includes(pal)){pal=actor(0,3,p.x+1.5,p.z,0);const t=label('বন্ধু',1,'#1e3a8a');t.position.set(0,2.1,0);pal.o.add(t)}pal.o.position.y=p.y;if(Math.hypot(p.x-pal.o.position.x,p.z-pal.o.position.z)>1.8)move(pal,dt,p.x,p.z,5.5);else anim8(pal,'Idle')}return}
 if(lock)return;let act=null,lab='',goal=null,task='';const M=gc_M,p=me.position;
@@ -4703,4 +4703,9 @@ button.press:not(:disabled){scale:.92;background:#c4161c!important;color:#fff!im
 #lag{position:absolute;z-index:1;left:0;right:0;bottom:calc(5% + 62px + env(safe-area-inset-bottom,0px));text-align:center;font:700 16px 'Hind Siliguri',sans-serif;color:#ffd23f;text-shadow:0 1px 4px #000,0 0 6px #000;pointer-events:none}
 </style><script>{const d=document.createElement('div');d.id='lag';d.textContent=LAG;$('title').appendChild(d)}
 R.domElement.addEventListener('webglcontextlost',v=>{v.preventDefault();R.setAnimationLoop(null);try{localStorage.setItem('gcs-q','low')}catch(x){}
-ask('ফোনের গ্রাফিক্স বন্ধ হয়ে গেছে।\nঅন্য অ্যাপ বন্ধ করে আবার চালু করুন। গ্রাফিক্স Low করা হলো।',[['🔄 আবার চালু করো',()=>{const u=new URL(location.href);u.searchParams.set('q','low');location.replace(u)}]])})</script><script>{let h=new Map();const off=v=>{const b=h.get(v.pointerId);if(b){b.classList.remove('press');h.delete(v.pointerId)}};addEventListener('pointerdown',v=>{const b=v.target.closest&&v.target.closest('button');if(b){h.set(v.pointerId,b);b.classList.add('press')}},true);addEventListener('pointerup',off,true);addEventListener('pointercancel',off,true)}</script></body></html>
+ask('ফোনের গ্রাফিক্স বন্ধ হয়ে গেছে।\nঅন্য অ্যাপ বন্ধ করে আবার চালু করুন। গ্রাফিক্স Low করা হলো।',[['🔄 আবার চালু করো',()=>{const u=new URL(location.href);u.searchParams.set('q','low');location.replace(u)}]])})</script><script>{let h=new Map();const off=v=>{const b=h.get(v.pointerId);if(b){b.classList.remove('press');h.delete(v.pointerId)}};addEventListener('pointerdown',v=>{const b=v.target.closest&&v.target.closest('button');if(b){h.set(v.pointerId,b);b.classList.add('press')}},true);addEventListener('pointerup',off,true);addEventListener('pointercancel',off,true)}</script><div id="rot">📱↻<br>ফোনটা আড়াআড়ি করে ধরুন</div>
+<style>#rot{display:none;position:fixed;inset:0;z-index:200;background:#14332a;color:#fff;font:22px/2 sans-serif;text-align:center;padding-top:38vh}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:block}}</style>
+<script>if(window.GCS_MOB){const go=async()=>{const d=document.documentElement;try{if(!document.fullscreenElement&&d.requestFullscreen)await d.requestFullscreen({navigationUI:'hide'})}catch(x){}try{await screen.orientation.lock('landscape')}catch(x){}};
+addEventListener('pointerup',go,true);addEventListener('click',go,true)}</script>
+</body></html>
