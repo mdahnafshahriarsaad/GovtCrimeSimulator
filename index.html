@@ -4432,7 +4432,7 @@ let gc_M=null,lock=false,use=null,useF=null,menued=false,cine=null,seated=false,
 hud.id='task';box_.id='dlg';const useB=btn('',()=>useF&&useF(),gc_el('position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:45'));useB.id='use';useB.style.display='none';useB.onclick=null;useB.onpointerdown=v=>{v.preventDefault();useF&&useF()};
 addEventListener('keydown',v=>{if(v.code==='KeyE'&&!v.repeat&&!lock&&mode==='play'&&useF)useF()});
 function ask(text,opts){lock=true;for(const k in K)K[k]=0;box_.innerHTML='';box_.style.display='flex';gc_el('white-space:pre-line;max-width:520px',box_).textContent=text;
-for(const [t,f,dis] of opts)btn(t,()=>{box_.style.display='none';lock=false;f&&f()},box_,dis)}
+for(const [t,f,dis,cls] of opts){const b=btn(t,()=>{box_.style.display='none';lock=false;f&&f()},box_,dis);if(cls)b.className=cls}box_.scrollTop=0}
 // ---- cutscene-er kalo patti ar subtitle ----
 const bars=gc_el('position:fixed;inset:0;z-index:55;display:none;pointer-events:none');
 gc_el('position:absolute;left:0;right:0;top:0;height:11%;background:#000',bars);
@@ -4454,7 +4454,8 @@ const isGirl=()=>GIRLS.includes(chosen);
 function go(x,z,ry=Math.PI){me.position.set(x,0,z);me.rotation.y=ry;groundY=0;air=false;airY=0;emote=null;crouch=false;anim='';a=ry+Math.PI;e=.22}
 function sit(x,z){seated=true;go(x,z,-Math.PI/2);me.position.y=.08}
 function stand(x,z){seated=false;go(x,z,-Math.PI/2)}
-function end(){for(const n of actors)S.remove(n.o);actors=[];for(const o of props)S.remove(o);props=[];gc_M=null;cine=null;seated=false;frozen=false;bars.style.display='none';mark.visible=false;hud.style.display='none';useB.style.display='none';useF=null;me.position.y=0;anim=''}
+const drop=r=>r.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose();if(o.isSprite){if(o.material.map)o.material.map.dispose();o.material.dispose()}});
+function end(){for(const n of actors){S.remove(n.o);drop(n.o)}actors=[];for(const o of props){S.remove(o);drop(o);if(o.isMesh&&o.geometry.type==='BoxGeometry'){o.geometry.dispose();o.material.dispose()}}props=[];gc_M=null;cine=null;seated=false;frozen=false;bars.style.display='none';mark.visible=false;hud.style.display='none';useB.style.display='none';useF=null;me.position.y=0;anim=''}
 // ---- sound ----
 let AC;function beep(f,d=.15,w='square',v=.07,at=0){if(SV.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;o.type=w;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(x){}}
 const banner=(t,c)=>{const d=gc_el('position:fixed;left:0;right:0;top:12%;z-index:70;pointer-events:none;text-align:center;font:900 clamp(28px,8vw,64px)/1.4 sans-serif;background:#0009;padding:8px;text-shadow:3px 3px 0 #000');d.style.color=c;d.textContent=t;setTimeout(()=>d.remove(),2600)};
@@ -4476,13 +4477,15 @@ const STORY=[['উফ! আবার অ্যাসেম্বলি… রো�
 NAMES.push('বন্ধুর ব্যাগ','চেকপয়েন্ট ভ্রমণ','বন্ধুর জন্য লড়াই','ছাত্র ধরে আনো','কে কথা বলছে?','পরীক্ষার খাতা');
 STORY.push(['বন্ধু ব্যাগটা দিয়ে নিচে চলে গেল।','লাল দাগ এড়িয়ে তেঁতুল গাছ আর শিল্পকলা ভবনের পেছনের গেট দিয়ে পালাতে হবে।'],['একটা ক্লাস বাদ! আগে হারুন মামার চকলেট, তারপর পুরো স্কুল ঘুরব।'],['বাইরের একটা ছেলে আমার বন্ধুকে মারছে! ছাড়ব না।'],['ক্লাসে অর্ধেক ছাত্র নেই। স্যার আমাকে দায়িত্ব দিলেন ওদের ধরে আনতে।'],['স্যার বললেন কে কথা বলছে লিখতে। বন্ধুর নাম কিন্তু লিখব না!'],['আজ খাতা দেবে। রোল অনুযায়ী খাতা দিতে আর ফেরত নিতে হবে।']);
 const TITLE=['অধ্যায় ১ — স্কুলের এক দিন','অধ্যায় ২ — দুই বন্ধু','অধ্যায় ৩ — ভালো ছেলে'];
-function menu(){ask('Govt Crime Simulator',[...TITLE.map((t,c)=>[t,()=>chap(c)]),['ঘুরে দেখি',front]])}
+const LAG='⚠️ গেম ল্যাগ করলে গ্রাফিক্স Low করুন',APP=location.host==='gcs.local';
+function swapGfx(){const v=LOW?'high':'low';try{localStorage.setItem('gcs-q',v)}catch(x){}const u=new URL(location.href);if(u.protocol==='about:')return ask('ফাইলটি সরাসরি ব্রাউজারে খুললে গ্রাফিক্স বদলানো যাবে।',[['ঠিক আছে',null]]);u.searchParams.set('q',v);location.replace(u)}
+const opts=()=>[['🖥 গ্রাফিক্স: '+(LOW?'Low ✔ (High করুন)':'High (Low করুন)'),swapGfx,false,'big'],...(APP?[]:[['⛶ ফুল স্ক্রিন',()=>$('fs').click(),false,'big']])];
+function menu(){ask('Govt Crime Simulator\n'+LAG,[...TITLE.map((t,c)=>[t,()=>chap(c)]),['ঘুরে দেখি',front],...opts()])}
 function chap(c){ask(TITLE[c],[...[0,1,2].map(j=>{const i=c*3+j;return [(i<SV.done?'✔ ':'▶ ')+NAMES[i],()=>play_(i)]}),['পেছনে',menu]])}
 const front=()=>go(...snap(-4,13),0);const play_=i=>{end();front();story(STORY[i],()=>start(i))};
 function pause(){if(mode!=='play'||lock||cine)return;const i=gc_M?gc_M.i:null,again=()=>setTimeout(pause);if(document.exitPointerLock)document.exitPointerLock();
-ask('⏸ মেনু',[['▶ চালিয়ে যাও',null],['🔁 মিশন রিস্টার্ট',()=>start(i),i===null],['❌ মিশন কাটো',()=>{end();front()},i===null],['📋 মিশন তালিকা',()=>{end();menu()}],
-['🖥 গ্রাফিক্স: '+(LOW?'কম → ভালো':'ভালো → কম'),()=>{const v=LOW?'high':'low';try{localStorage.setItem('gcs-q',v)}catch(x){}const u=new URL(location.href);if(u.protocol==='about:')return ask('ফাইলটি সরাসরি ব্রাউজারে খুললে গ্রাফিক্স বদলানো যাবে।',[['ঠিক আছে',null]]);u.searchParams.set('q',v);location.replace(u)}],
-[SV.mute?'🔇 সাউন্ড: বন্ধ':'🔊 সাউন্ড: চালু',()=>{SV.mute=!SV.mute;save();again()}],['🎥 ক্যামেরা দূরে/কাছে',()=>{act_('View');again()}],['📍 আটকে গেছি (সরিয়ে দাও)',()=>{seated=false;if(me.position.y>6)up(-4,2);else front()}],['⛶ ফুল স্ক্রিন',()=>$('fs').click()],['⬇ অ্যাপ ডাউনলোড',()=>getApp()]])}
+ask('⏸ মেনু\n'+LAG,[['▶ চালিয়ে যাও',null],['🔁 মিশন রিস্টার্ট',()=>start(i),i===null],['❌ মিশন কাটো',()=>{end();front()},i===null],['📋 মিশন তালিকা',()=>{end();menu()}],
+...opts(),[SV.mute?'🔇 সাউন্ড: বন্ধ':'🔊 সাউন্ড: চালু',()=>{SV.mute=!SV.mute;save();again()}],['🎥 ক্যামেরা দূরে/কাছে',()=>{act_('View');again()}],['📍 আটকে গেছি (সরিয়ে দাও)',()=>{seated=false;if(me.position.y>6)up(-4,2);else front()}],...(APP?[]:[['⬇ অ্যাপ ডাউনলোড',()=>getApp()]])])}
 const act_=k=>act(k);const tapNow=b=>{const f=b.onclick;b.onpointerdown=v=>{v.preventDefault();f.call(b)};b.onclick=v=>{if(!v.detail)f.call(b)};b.ontouchend=v=>v.preventDefault()};const menuB=btn('☰ মেনু',pause,gc_el('position:fixed;right:12px;top:90px;z-index:45'));menuB.id='pause';menuB.style.minWidth='0';menuB.style.display='none';tapNow(menuB);tapNow($('menu'));addEventListener('keydown',v=>{if(v.code==='KeyP')pause()});
 const fr=gc_el('position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:46;display:none;gap:6px');
 [['👊 ঘুষি',8,.3],['🦵 লাথি',15,.65],['🛡 ব্লক',0,.35]].forEach(([t,d,cd])=>btn(t,()=>{const M=gc_M;if(!M||!M.e||M.cd>0)return;M.cd=cd;if(!d){M.block=.9;return}emote=d>10?'Kick':'Punch';emoteT=.6;anim='';const o=M.e.o.position;if(Math.hypot(o.x-me.position.x,o.z-me.position.z)<2.4){M.ehp-=d;beep(120+d*8,.12)}},fr).style.minWidth='0');for(const b of fr.children){const f=b.onclick;b.onclick=null;b.onpointerdown=v=>{v.preventDefault();f()}}
@@ -4525,8 +4528,8 @@ function up(x,z){go(x,z,-Math.PI/2);me.position.y=groundY=F3}
 function redShirt(root){root.traverse(o=>{if(!o.isMesh)return;const fix=m=>{const im=m.map&&m.map.image;if(!im)return m;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const q=c.getContext('2d');q.drawImage(im,0,0);const d=q.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4)if(a[i]>190&&a[i+1]>190&&a[i+2]>185){a[i+1]*=.2;a[i+2]*=.15}q.putImageData(d,0,0);const n=m.clone(),t=m.map.clone();t.image=c;t.needsUpdate=true;n.map=t;return n};o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material)})}
 function shasti(then){end();up(-2.5,2.5);actor(0,0,-6.5,.5,Math.PI/2,{teacher:true,size:1.1,y:F3});const kids=[-1.2,0,1.2,2.4].map((z,j)=>actor(j%2,j+2,-4,z,-Math.PI/2,{size:.85,y:F3}));
 story(['স্যার: কান ধরো! উঠবস শুরু করো!','হাহাহা, সবাই হাসছে 😂'],then);const c=cine;let t=0;cine=dt=>{t+=dt;kids.forEach((k,j)=>anim8(k,Math.floor(t*1.6+j*.3)%2?'Crouch_Idle':'Idle'));c(dt)}}
-function celebrate(lines,anim){end();up(-4,2);const k=ageSize(6);[[-6,.5],[-5.5,3],[-3,3.2],[-2,.4]].forEach(([x,z],j)=>actor(j%2,j,x,z,Math.atan2(-4-x,2-z),{size:k,y:F3,anim:j%2?'Dance':'Thumbs_Up'}));tagged(actor(0,3,-2.8,2,-Math.PI/2,{y:F3,anim}),'বন্ধু');anim='';play('Dance');
-for(let j=0;j<40;j++)block(.08,.08,.02,-4+Math.random()*4-2,F3+1+Math.random()*2,2+Math.random()*3-1.5,[0xe11d48,0xfacc15,0x22c55e,0x3b82f6][j%4]);story(lines,menu)}
+function celebrate(lines,anim,done){end();up(-4,2);const k=ageSize(6);[[-6,.5],[-5.5,3],[-3,3.2],[-2,.4]].forEach(([x,z],j)=>actor(j%2,j,x,z,Math.atan2(-4-x,2-z),{size:k,y:F3,anim:j%2?'Dance':'Thumbs_Up'}));tagged(actor(0,3,-2.8,2,-Math.PI/2,{y:F3,anim}),'বন্ধু');anim='';play('Dance');
+for(let j=0;j<40;j++)block(.08,.08,.02,-4+Math.random()*4-2,F3+1+Math.random()*2,2+Math.random()*3-1.5,[0xe11d48,0xfacc15,0x22c55e,0x3b82f6][j%4]);story(lines,done)}
 const PUN=[['কান ধরে উঠবস','Crouch_Idle'],['মুরগি হয়ে বসে কক্‌ কক্‌ করো 🐔','Crouch_Walk'],['সবার সামনে নাচো 💃','Dance']];
 function fail(msg){const i=gc_M.i,P=PUN[Math.random()*3|0];end();go(-11,31,0);frozen=true;gc_M={i,punish:0,down:0,P};sFail();
 actor(0,0,-13,31.5,Math.PI/2,{teacher:true,size:1.15});for(let j=0;j<6;j++)actor(j%2,j+3,-13.5+j,34,Math.PI,{anim:'Wave'});put3(label('হাহাহা! 😂😂',2.6,'#fff','#111'),-11,2.6,34);a=0;e=.15;
@@ -4534,9 +4537,10 @@ ask('মিশন ব্যর্থ!\n\n'+msg+'\n\nশাস্তি: '+P[0],[
 function pass(msg){const i=gc_M.i;SV.done=Math.max(SV.done,i+1);if(i>=2)SV.friend=1;save();end();sWin();
 if(i===6||i===7)return shasti(()=>ask('মিশন সফল! 🎉\n'+msg,[['পরের মিশন',()=>play_(i+1)],['মিশন তালিকা',menu]]));
 if(i%3!==2)return ask('মিশন সফল! 🎉\n'+msg,[['পরের মিশন',()=>play_(i+1)],['মিশন তালিকা',menu]]);
-if(i===2)return celebrate(['বন্ধু: আরে, তুই তো আমার মতোই কাজ করিস!','আজ থেকে আমরা বন্ধু। 🤝 বন্ধু আনলক!'],'Wave');
-if(i===8)return celebrate(['স্যার: আজ থেকে তুমি ক্লাস ক্যাপ্টেন! 🏅','সবাই হাততালি দাও! Govt Crime Simulator 1.0 শেষ!'],'Thumbs_Up');
-ask(msg+'\nঅধ্যায় ২ শেষ!',[['দারুণ!',menu]])}
+if(i===2)return celebrate(['বন্ধু: আরে, তুই তো আমার মতোই কাজ করিস!','আজ থেকে আমরা বন্ধু। 🤝 বন্ধু আনলক!'],'Wave',()=>nextChapter(2,'অধ্যায় ১ শেষ!'));
+if(i===8)return celebrate(['স্যার: আজ থেকে তুমি ক্লাস ক্যাপ্টেন! 🏅','সবাই হাততালি দাও! Govt Crime Simulator 1.0 শেষ!'],'Thumbs_Up',()=>ask('🏅 সব অধ্যায় শেষ!',[['মিশন তালিকা',menu]]));
+nextChapter(i,msg+'\nঅধ্যায় ২ শেষ!')}
+function nextChapter(i,msg){ask(msg,[['পরের অধ্যায় ▶',()=>play_(i+1)],['মিশন তালিকা',menu]])}
 let pal=null;
 function missions(dt){if(!npcSrc||!looks.length)return;if(!menued){menued=true;menu();return}
 if(cine){for(const n of actors)n.mix.update(dt);return cine(dt)}fr.style.display='none';for(const n of actors)n.mix.update(dt);
@@ -4640,6 +4644,23 @@ S.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh)return;
 if(o.isInstancedMesh&&o.count>600){const A=o.instanceMatrix.array,col=o.instanceColor;let j=0;for(let i=0;i<o.count;i+=2,j++){A.copyWithin(j*16,i*16,i*16+16);if(col)col.array.copyWithin(j*3,i*3,i*3+3)}o.count=j;o.instanceMatrix.needsUpdate=true;if(col)col.needsUpdate=true}
 o.material=Array.isArray(o.material)?o.material.map(lite):lite(o.material);
 for(const m of [].concat(o.material)){const t=m.map,im=t&&t.image;if(im&&!small.has(t)&&Math.max(im.width,im.height)>512){small.add(t);const k=512/Math.max(im.width,im.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));try{c.getContext('2d').drawImage(im,0,0,c.width,c.height);t.image=c;t.needsUpdate=true}catch(x){}}}})}
+// merge static meshes so weak phones get a few hundred draw calls, not thousands
+if(LOW){S.updateMatrixWorld(true);const G=new Map(),mats=new Map(),v=new T.Vector3(),nm=new T.Matrix3();
+S.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||o.children.length||o===mirror||o===sky||o.renderOrder||Array.isArray(o.material))return;
+const m=o.material,g=o.geometry;if(!(m.isMeshLambertMaterial||m.isMeshBasicMaterial)||m.transparent||m.alphaTest||m.hasOwnProperty('onBeforeCompile')||!g.attributes.position||!g.attributes.normal||g.morphAttributes.position)return;
+for(let q=o;q;q=q.parent)if(!q.visible||q===me)return;
+const map=m.map,mk=[m.type,map?map.uuid:'',m.side,m.emissive?m.emissive.getHex():0,m.emissiveIntensity,m.emissiveMap?m.emissiveMap.uuid:'',m.fog,m.polygonOffset,m.polygonOffsetFactor,m.depthWrite].join();
+let n=mats.get(mk);if(!n){n=m.clone();n.color.set(0xffffff);n.vertexColors=true;mats.set(mk,n)}
+const w=o.getWorldPosition(v),k=mk+'|'+Math.floor(w.x/30)+','+Math.floor(w.z/30);let l=G.get(k);if(!l)G.set(k,l={m:n,list:[]});l.list.push(o)});
+for(const {m,list} of G.values()){let nv=0,ni=0;for(const o of list){const g=o.geometry,c=g.attributes.position.count;nv+=c;ni+=g.index?g.index.count:c}
+const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),Cl=new Float32Array(nv*3),I=new Uint32Array(ni);let a0=0,i0=0;
+for(const o of list){const g=o.geometry,A=g.attributes,c=A.position.count,col=o.material.color,vc=o.material.vertexColors&&A.color,M=o.matrixWorld;nm.getNormalMatrix(M);
+for(let i=0;i<c;i++){const j=a0+i;v.fromBufferAttribute(A.position,i).applyMatrix4(M).toArray(P,j*3);v.fromBufferAttribute(A.normal,i).applyMatrix3(nm).normalize().toArray(N,j*3);
+if(A.uv){U[j*2]=A.uv.getX(i);U[j*2+1]=A.uv.getY(i)}Cl[j*3]=col.r*(vc?vc.getX(i):1);Cl[j*3+1]=col.g*(vc?vc.getY(i):1);Cl[j*3+2]=col.b*(vc?vc.getZ(i):1)}
+const n=g.index?g.index.count:c,flip=M.determinant()<0;for(let t=0;t<n;t+=3)for(let q=0;q<3;q++){const r=t+(flip?(3-q)%3:q);I[i0+t+q]=a0+(g.index?g.index.getX(r):r)}
+a0+=c;i0+=n;o.parent.remove(o)}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(U,2));g.setAttribute('color',new T.BufferAttribute(Cl,3));g.setIndex(new T.BufferAttribute(I,1));
+const o=new T.Mesh(g,m);o.matrixAutoUpdate=false;S.add(o)}}
 // sharper textures at grazing angles
 {const an=Math.min(LOW?2:8,1);S.traverse(o=>{for(const m of [].concat(o.material||[])){const t=m.map;if(t&&t.image&&t.magFilter!==T.NearestFilter){t.anisotropy=an;t.needsUpdate=true}}})}
 if(LOW){R.shadowMap.enabled=false;R.setPixelRatio(Math.min(devicePixelRatio,.85))}
@@ -4682,4 +4703,10 @@ button.press:not(:disabled){scale:.92;background:#c4161c!important;color:#fff!im
 #use.press,#fight button.press,#apk.press{background:#ff9f1c!important;color:#111!important}
 .card.press img{opacity:.8}
 @media (max-height:500px){body.touch #acts{grid-template-columns:repeat(3,56px);bottom:12px}body.touch div:has(>#use),body.touch #fight{bottom:140px!important}#dlg button{padding:7px!important}}
-</style><script>{let h=new Map();const off=v=>{const b=h.get(v.pointerId);if(b){b.classList.remove('press');h.delete(v.pointerId)}};addEventListener('pointerdown',v=>{const b=v.target.closest&&v.target.closest('button');if(b){h.set(v.pointerId,b);b.classList.add('press')}},true);addEventListener('pointerup',off,true);addEventListener('pointercancel',off,true)}</script></body></html>
+#gfx,#fs{display:none!important}
+#dlg button.big{font-size:19px!important;padding:14px!important;border:2px solid #ffd23f!important}
+@media (max-height:500px){#dlg{flex-direction:row!important;flex-wrap:wrap;align-content:safe center}#dlg>div{width:100%;max-width:none!important}#dlg button{width:min(320px,44vw)}#dlg button.big{padding:12px!important}}
+#lag{position:absolute;z-index:1;left:0;right:0;bottom:calc(5% + 62px + env(safe-area-inset-bottom,0px));text-align:center;font:700 16px 'Hind Siliguri',sans-serif;color:#ffd23f;text-shadow:0 1px 4px #000,0 0 6px #000;pointer-events:none}
+</style><script>{const d=document.createElement('div');d.id='lag';d.textContent=LAG;$('title').appendChild(d)}
+R.domElement.addEventListener('webglcontextlost',v=>{v.preventDefault();R.setAnimationLoop(null);try{localStorage.setItem('gcs-q','low')}catch(x){}
+ask('ফোনের গ্রাফিক্স বন্ধ হয়ে গেছে।\nঅন্য অ্যাপ বন্ধ করে আবার চালু করুন। গ্রাফিক্স Low করা হলো।',[['🔄 আবার চালু করো',()=>{const u=new URL(location.href);u.searchParams.set('q','low');location.replace(u)}]])})</script><script>{let h=new Map();const off=v=>{const b=h.get(v.pointerId);if(b){b.classList.remove('press');h.delete(v.pointerId)}};addEventListener('pointerdown',v=>{const b=v.target.closest&&v.target.closest('button');if(b){h.set(v.pointerId,b);b.classList.add('press')}},true);addEventListener('pointerup',off,true);addEventListener('pointercancel',off,true)}</script></body></html>
