@@ -4481,8 +4481,9 @@ const mx=(f.x+q.x)/2,mz=(f.z+q.z)/2;C.position.set(mx+1,y+2,mz+3.6);C.lookAt(mx,
 const banner=(t,c)=>{const d=gc_el('position:fixed;left:0;right:0;top:12%;z-index:70;pointer-events:none;text-align:center;font:900 clamp(28px,8vw,64px)/1.4 sans-serif;background:#0009;padding:8px;text-shadow:3px 3px 0 #000');d.style.color=c;d.textContent=t;setTimeout(()=>d.remove(),2600)};
 // sur: [shuru freq, sesh freq, kokhon, koto khon]
 function horn(f,to,at,d,w='sawtooth',v=.06){if(SV.mute)return;try{beep(1,.01,'sine',.001);const o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter(),t=AC.currentTime+at;o.type=w;o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(to,t+d);l.type='lowpass';l.frequency.setValueAtTime(400,t);l.frequency.linearRampToValueAtTime(2600,t+d*.4);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(l).connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(x){}}
-// protita dhora-te alada sound; ৩য় theke bondhu-der audio (run3)
-function catchSound(n){if(n===1)say('touch',2);else if(n===2)say('run',3);else if(n===3)say('run3',3);const tune=[[700,900],[500,750,1000],[1200,800],[400,600,400,900],[1000,1300,1600]][(n-1)%5];tune.forEach((f,j)=>beep(f,.12,['square','triangle','sawtooth','sine','square'][n%5],.08,j*.09))}
+// dhorle touch+beep; doura shuru holei run/run3 (bondhu-der audio)
+let mrN=0;
+function catchSound(n){if(n===1)say('touch',2);const tune=[[700,900],[500,750,1000],[1200,800],[400,600,400,900],[1000,1300,1600]][(n-1)%5];tune.forEach((f,j)=>beep(f,.12,['square','triangle','sawtooth','sine','square'][n%5],.08,j*.09))}
 const WINS=[[523,659,784,1047],[392,392,523,659,784],[659,784,988,784,1319],[523,784,659,1047,880,1319],[440,554,659,880,659,880],[330,392,494,659,988],[587,740,880,740,1175],[262,523,392,784,523,1047],[784,784,784,1047,988,1047,1319]];
 const jingle=(i,at=0)=>WINS[i%9].forEach((f,j,a)=>horn(f,f,at+j*(.11+i%3*.04),j===a.length-1?1.2:.22,['sawtooth','square','triangle'][i%3],.07));
 let failN=0;const FAILS=[()=>[392,370,349,330].forEach((f,j)=>horn(f,f*.9,j*.35,.35)),()=>{horn(700,80,0,1.4,'square');horn(90,50,1.4,.8,'sawtooth',.12)},()=>[523,392,330,262,196].forEach((f,j)=>horn(f,f,j*.18,.2,'triangle',.1)),()=>[0,1,2].forEach(j=>horn(220,140,j*.5,.4,'sawtooth',.1)),()=>[880,440,880,440,220].forEach((f,j)=>horn(f,f,j*.16,.14,'square'))];
@@ -4622,7 +4623,7 @@ else{M.left-=dt;const out=M.kids.filter(k=>!k.got);for(const k of M.kids){const 
 if(k.hold>0){k.hold-=dt;const y=me.rotation.y;q.set(p.x+Math.sin(y)*.75,p.y,p.z+Math.cos(y)*.75);k.o.rotation.y=y+Math.PI+Math.sin(k.hold*25)*.25;anim8(k,'Fall')}
 else if(k.got){q.y=p.y;if(d>2.5)move(k,dt,p.x,p.z,5);else anim8(k,'Idle')}
 else if(d<1.6&&p.y<1&&grabT<=0){k.got=1;k.hold=grabT=1.3;emote=null;me.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);a=me.rotation.y+Math.PI*.6;e=.22;lookAge=0;catchSound(M.kids.filter(x=>x.got).length)}
-else if(d<9&&p.y<1){const X=q.x+(q.x-p.x)/d*3*dt,Z=q.z+(q.z-p.z)/d*3*dt;if(walk(X,Z,0)===0&&!hit(X,Z)){q.x=X;q.z=Z}k.o.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);anim8(k,'Run')}else anim8(k,'Idle')}
+else if(d<9&&p.y<1){const X=q.x+(q.x-p.x)/d*3*dt,Z=q.z+(q.z-p.z)/d*3*dt;if(walk(X,Z,0)===0&&!hit(X,Z)){q.x=X;q.z=Z}k.o.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);anim8(k,'Run');if(!k.rn){k.rn=say(mrN++%2?'run3':'run',3,6)?1:0}}else{anim8(k,'Idle');k.rn=0}}
 goal=out[0]?[out[0].o.position.x,out[0].o.position.z]:[-4,1];M.gy=out.length?0:F3;task=(out.length?'দৌড়ে ছাত্র ধরো, বাকি '+BNUM(out.length):'সবাইকে নিয়ে ক্লাস ৮-খ তে ফেরো')+'\n⏱ '+BNUM(Math.ceil(M.left+60));if(M.left<=-60)return fail('সময় শেষ!');
 if(!out.length&&p.y>6.5&&Math.hypot(p.x+4,p.z-1)<3.5)return pass('ওদের শাস্তি হলো, স্যার তোমার খুব প্রশংসা করলেন!')}}
 else if(M.i===7&&M.rag){task='বন্ধু রেগে গেছে! 😡';if((M.rag-=dt)<=0)return fail('বন্ধু: “তোর সাথে আর কথা নাই!”')}
