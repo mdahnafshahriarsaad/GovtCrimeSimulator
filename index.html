@@ -1,8 +1,31 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>Govt Crime Simulator 1.0</title><link rel="icon" href="icon-192.png">
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>GLHS Crime Simulator (GCS) — ফ্রি অনলাইন Govt Crime Simulator গেম</title>
+<meta name="description" content="GLHS Crime Simulator (GCS) — ফ্রি ব্রাউজার 3D গেম। স্কুল পালাক্রমে মিশন, স্যারদের এড়িয়ে চলার Govt Crime Simulator গেমটি এখন অনলাইনে খেলুন, কোনো ইনস্টল লাগবে না।">
+<meta name="keywords" content="GLHS Crime Simulator, Govt Crime Simulator, GLHS Game, GCS, GLHS Crime Simulator Game">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://govtcrimesimulator.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GLHS Crime Simulator">
+<meta property="og:title" content="GLHS Crime Simulator (GCS) — ফ্রি অনলাইন Govt Crime Simulator গেম">
+<meta property="og:description" content="GLHS Crime Simulator (GCS) — স্কুল-ভিত্তিক ফ্রি 3D ব্রাউজার গেম। স্যারদের এড়িয়ে মিশন পার করো, বন্ধুকে বাঁচাও। এখনই অনলাইনে খেলুন!">
+<meta property="og:url" content="https://govtcrimesimulator.vercel.app/">
+<meta property="og:image" content="https://govtcrimesimulator.vercel.app/icon-512.png">
+<meta property="og:locale" content="bn_BD">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GLHS Crime Simulator (GCS) — ফ্রি অনলাইন গেম">
+<meta name="twitter:description" content="GLHS Crime Simulator (GCS) — স্কুল-ভিত্তিক ফ্রি 3D ব্রাউজার গেম। Govt Crime Simulator এখন অনলাইনে।">
+<meta name="twitter:image" content="https://govtcrimesimulator.vercel.app/icon-512.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "GLHS Crime Simulator", "alternateName": ["Govt Crime Simulator", "GCS", "GLHS Game"], "url": "https://govtcrimesimulator.vercel.app/", "image": "https://govtcrimesimulator.vercel.app/icon-512.png", "description": "GLHS Crime Simulator (GCS) — স্কুল-ভিত্তিক ফ্রি 3D ব্রাউজার গেম। স্যারদের এড়িয়ে মিশন পার করা, বন্ধু বাঁচানো আর ক্লাসের বাইরের ছাত্র ধরার মজার মিশন।", "inLanguage": "bn", "genre": ["Action", "Adventure", "School Simulation"], "gamePlatform": "Web Browser", "applicationCategory": "Game", "operatingSystem": "Any", "playMode": "SinglePlayer", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BDT"}, "publisher": {"@type": "Organization", "name": "GLHS"}}</script><link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#2a1530">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#2a1530}canvas{display:block;touch-action:none}p{position:fixed;left:0;right:0;bottom:0;margin:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));color:#fff;font:14px sans-serif;text-align:center;text-shadow:0 1px 4px #000}</style><script defer src="/_vercel/insights/script.js"></script>
-</head><body><style>
+</head><body>
+<h1 aria-label="GLHS Crime Simulator" style="position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap">GLHS Crime Simulator (GCS) — Govt Crime Simulator ফ্রি অনলাইন GLHS গেম</h1>
+<noscript><div style="position:fixed;inset:0;z-index:999;background:#2a1530;color:#fff;padding:24px;overflow:auto;font:16px/1.8 sans-serif">
+<h2>GLHS Crime Simulator (GCS)</h2>
+<p><strong>GLHS Crime Simulator</strong> (GCS), <strong>Govt Crime Simulator</strong> নামেও পরিচিত — একটি ফ্রি 3D ব্রাউজার গেম। স্কুলের স্যারদের এড়িয়ে মিশন পার করো, বন্ধুকে বাঁচাও, ক্লাসের বাইরের ছাত্র ধরে আনো। মোবাইল ও কম্পিউটার — দুই জায়গাতেই চলে।</p>
+<p>এই গেমটি খেলতে JavaScript প্রয়োজন। JavaScript চালু করে <a style="color:#ffd23f" href="./">GLHS Crime Simulator খেলুন</a>।</p>
+<p>Android অ্যাপ (APK): <a style="color:#ffd23f" href="GovtCrimeSimulator.apk">GovtCrimeSimulator.apk ডাউনলোড</a></p>
+</div></noscript><style>
 #title,#select,#hud{position:fixed;inset:0;z-index:20;font-family:'Barlow Condensed','Hind Siliguri',sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
 [hidden]{display:none!important}
 #title{background:#0d0807 center/cover no-repeat;cursor:pointer}
@@ -4322,7 +4345,7 @@ if(to)u.setXY(i,to[0],to[1])}u.needsUpdate=true})}
 function play(n){if(n===anim||!actions[n])return;const x=actions[n];x.reset().fadeIn(.18).play();if(cur)cur.fadeOut(.18);cur=x;anim=n}
 function choose(n){chosen=n;for(const id of IDS)for(const o of parts[id]||[])o.visible=id===n;for(const b of $('cards').children)b.classList.toggle('on',b.dataset.n===n);
 try{localStorage.setItem('gcs-char',n)}catch(x){}}
-for(const n of IDS){const b=document.createElement('button');b.className='card';b.dataset.n=n;b.innerHTML=`<img alt="" src="${THUMBS[n]}">${CAP(n)}`;b.onclick=()=>choose(n);$('cards').appendChild(b)}
+for(const n of IDS){const b=document.createElement('button');b.className='card';b.dataset.n=n;b.innerHTML=`<img alt="${CAP(n)} — GLHS Crime Simulator ক্যারেক্টার" src="${THUMBS[n]}">${CAP(n)}`;b.onclick=()=>choose(n);$('cards').appendChild(b)}
 {const pal=new T.TextureLoader().load(PALETTE);pal.flipY=false;pal.magFilter=pal.minFilter=T.NearestFilter;
 
 const ld=document.createElement('div');ld.style.cssText='position:fixed;left:0;right:0;bottom:12px;z-index:90;text-align:center;color:#fff;font:700 16px sans-serif;text-shadow:0 1px 4px #000';ld.textContent='লোড হচ্ছে…';document.body.appendChild(ld);
